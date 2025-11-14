@@ -57,5 +57,5 @@ if __name__ == "__main__":
         cur_hash = hash_hex_content(content)
     if not prev_hash or prev_hash != cur_hash:
         logging.info("Hash changed, sending notification...")
-        notify("New cape found.", WEBHOOK_URL)
+        notify("@everyone New cape found.", WEBHOOK_URL)
         save_hash(path, cur_hash)
