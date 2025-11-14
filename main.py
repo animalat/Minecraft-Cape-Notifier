@@ -49,6 +49,8 @@ if __name__ == "__main__":
     SCRIPT_DIR = Path(__file__).resolve().parent
     path = SCRIPT_DIR / "hash.txt"
 
+    # recommended to use an environment variable if you are able to
+    # WEBHOOK_URL = os.getenv("WEBHOOK_URL")
     WEBHOOK_URL = ""
 
     prev_hash = load_hash(path)
