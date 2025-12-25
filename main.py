@@ -2,6 +2,7 @@ from pathlib import Path
 import os
 import logging
 import requests
+import difflib
 import hashlib
 import urllib.request, json
 
@@ -21,7 +22,7 @@ def hash_hex_content(content):
     cape_hex = cape_hash.hexdigest()
     return cape_hex
 
-def save_hash(path, hash):
+def save_to_file(path, hash):
     p = Path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
     try:
@@ -29,7 +30,7 @@ def save_hash(path, hash):
     except Exception as e:
         print(f'[ERROR] Failed to save hash: {e}')
 
-def load_hash(path):
+def load_data(path):
     p = Path(path)
     try:
         if p.exists():
@@ -53,11 +54,13 @@ if __name__ == "__main__":
     # WEBHOOK_URL = os.getenv("WEBHOOK_URL")
     WEBHOOK_URL = ""
 
-    prev_hash = load_hash(path)
+    prev_cape_data = load_data(path)
+    prev_cape_split = prev_cape_data.splitlines() if prev_cape_data else []
     content = get_content()
     if content:
-        cur_hash = hash_hex_content(content)
-    if not prev_hash or prev_hash != cur_hash:
+        cur_cape_data = content.splitlines()
+    if not prev_cape_split or prev_cape_split != cur_cape_data:
         logging.info("Hash changed, sending notification...")
-        notify("@everyone New cape found.", WEBHOOK_URL)
-        save_hash(path, cur_hash)
+        diff = difflib.ndiff(prev_cape_split, cur_cape_data)
+        notify(f'@everyone\n{'\n'.join(map(lambda line: '\\' + line, filter(lambda line: not line.startswith(' '), diff)))[0:1500]}', WEBHOOK_URL)
+        save_to_file(path, content)
